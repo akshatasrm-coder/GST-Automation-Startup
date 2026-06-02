@@ -1,13 +1,6 @@
 const { chromium } = require('playwright');
 
-async function loginGST(username, password) {
-    const browser = await chromium.launch({ 
-        headless: false,
-        args: ['--force-device-scale-factor=0.7'] 
-    });
-    const context = await browser.newContext();
-    const page = await context.newPage();
-
+async function loginGST(page, username, password) {
     try {
         console.log("Navigating to GST Login page...");
         await page.goto('https://services.gst.gov.in/services/login');
@@ -39,13 +32,12 @@ async function loginGST(username, password) {
             if (currentUrl.includes('/auth/fowelcome')) {
                 console.log("🎉 Login Successful! Redirected to the welcome page.");
                 loginSuccessful = true;
-                // Return browser and page objects so the main script can use them
-                return { browser, page };
+                // Return true to indicate successful login
+                return true;
             } 
             else if (isCredsErrorVisible) {
                 console.error("❌ Error: Invalid Username or Password. Skipping process.");
-                await browser.close();
-                return null; 
+                return false; 
             } 
             else if (isCaptchaErrorVisible) {
                 console.log("🔄 Captcha was incorrect. Resetting for another attempt...");
@@ -54,8 +46,7 @@ async function loginGST(username, password) {
         }
     } catch (error) {
         console.error("An error occurred during login:", error);
-        await browser.close();
-        return null;
+        return false;
     }
 }
 

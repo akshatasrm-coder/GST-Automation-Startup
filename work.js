@@ -1,5 +1,5 @@
-async function doGstWork(page) {
-    console.log("Starting post-login workflow operations...");
+async function doGstWork(page, rowData) {
+    console.log(`Starting post-login workflow operations for ${rowData[' CLIENT + STATE'] || 'client'}...`);
 
     try {
         // --- POPUP HANDLER SECTION ---
